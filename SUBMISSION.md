@@ -1,7 +1,7 @@
 **Submission Header:** Problem 3 – Adversarial Market-Making Agent
 **Candidate Name:** Vakkavanthula Ikshitha
 **Institution & Roll Identifier:** VIT-AP & 23BCE8893
-**GitHub Repository Link:** [URL]
+**GitHub Repository Link:** https://github.com/Ikshitha9/yubi-challenge
 **Target Commit Hash:** [SHA]
 
 ## 1. Problem Definition

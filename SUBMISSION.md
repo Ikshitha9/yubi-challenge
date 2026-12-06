@@ -2,7 +2,7 @@
 **Candidate Name:** Vakkavanthula Ikshitha
 **Institution & Roll Identifier:** VIT-AP | 23BCE8893
 **GitHub Repository Link:** https://github.com/Ikshitha9/yubi-challenge
-**Target Commit Hash:** [SHA]
+**Target Commit Hash:** 4ed5164
 
 ## 1. Problem Definition
 

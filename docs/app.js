@@ -567,7 +567,7 @@ function runBrowserSimulation(cfg) {
       }
       if (baitLeft > 0) {
         const firstHalf = baitLeft > 5;
-        const buying = baitBuysFirst ? firstHalf : !baitBuysFirst;
+        const buying = firstHalf ? baitBuysFirst : !baitBuysFirst;
         if (buying && aLeft > 0) {
           aLeft -= 1;
           fill("sell", q.ask, false);
@@ -588,7 +588,7 @@ function runBrowserSimulation(cfg) {
 
     if (baitLeft > 0) {
       const firstHalf = baitLeft > 5;
-      const buying = baitBuysFirst ? firstHalf : !baitBuysFirst;
+      const buying = firstHalf ? baitBuysFirst : !baitBuysFirst;
       baitLeft -= 1;
       if (firstHalf) impact += (buying ? 1 : -1) * 2.0 * mktSigma;
     } else {

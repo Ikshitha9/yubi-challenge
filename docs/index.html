@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive benchmark dashboard and live market simulator for the Adversarial Market-Making Agent (Yubi Engineering Campus Challenge, Problem 3).">
+  <title>Adversarial Market-Making Agent | Yubi Challenge</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">MM</span>
+        <div>
+          <div class="brand-title">Adversarial Market-Making Agent</div>
+          <div class="brand-sub">Yubi Engineering Campus Challenge · Problem 3</div>
+        </div>
+      </div>
+
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#explorer">Scenario Explorer</a></li>
+          <li><a class="nav-link" href="#sandbox">Live Simulator</a></li>
+          <li><a class="nav-link" href="#benchmarks">Benchmarks</a></li>
+          <li><a class="nav-link" href="#architecture">Architecture</a></li>
+          <li><a class="nav-link nav-link-cta" href="https://github.com/Ikshitha9/yubi-challenge" target="_blank" rel="noopener noreferrer">GitHub Repo</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">Python Standard Library · O(1) Per-Quote</span>
+          <h1 id="hero-title">Defending Spreads Against Toxic Flow</h1>
+          <p class="hero-desc">
+            A scale-free market-making agent that measures every price in typical moves (&sigma;), detects one-sided order flow and directional drift, pulls exposed quotes before getting picked off, and enforces strict pre-trade risk invariants.
+          </p>
+        </div>
+        <div class="badge-row" aria-label="Project metadata">
+          <span class="pill" id="meta-tests">68/68 Tests</span>
+          <span class="pill" id="meta-latency">p50 3.12 µs</span>
+          <span class="pill" id="meta-seeds">Seeds 1000–1019</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid" aria-label="Headline benchmark metrics">
+        <article class="kpi-card">
+          <span class="kpi-label">Normal Market PnL (Ours vs Naive)</span>
+          <span class="kpi-value positive" id="kpi-normal-pnl">+37.0</span>
+          <span class="kpi-note" id="kpi-normal-note">vs Naive -394.7 (17/20 runs profitable)</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Normal Market Toxic Fills</span>
+          <span class="kpi-value accent" id="kpi-toxic-drop">168 → 39</span>
+          <span class="kpi-note">Informed &amp; sniper hits reduced</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Quote Latency (p50 / p99)</span>
+          <span class="kpi-value" id="kpi-latency">3.12 / 3.92 µs</span>
+          <span class="kpi-note">O(1) bounded deque updates</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Hard Inventory Cap</span>
+          <span class="kpi-value" id="kpi-inv-cap">&le; 20 units</span>
+          <span class="kpi-note">Verified across 68 invariant &amp; unit tests</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="explorer" class="section-block" aria-labelledby="explorer-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="explorer-heading">Scenario Explorer (Real Engine Output)</h2>
+          <p class="section-sub">Inspect cumulative PnL trajectories, bid/ask spreads, inventory control, and markouts across all 10 scenarios and the out-of-sample CSV replay.</p>
+        </div>
+      </div>
+
+      <div class="scenario-bar" id="scenario-bar" role="group" aria-label="Select benchmark scenario"></div>
+
+      <div class="chart-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <h3>Cumulative PnL (Seed 1000)</h3>
+            <div class="legend" aria-hidden="true">
+              <span class="legend-item"><span class="swatch swatch-emerald"></span>Adversarial</span>
+              <span class="legend-item"><span class="swatch swatch-amber"></span>Naive</span>
+            </div>
+          </div>
+          <figure class="chart-figure">
+            <canvas id="pnl-chart" class="chart-canvas" width="640" height="360" aria-label="Cumulative PnL comparison chart between Adversarial and Naive market makers"></canvas>
+            <figcaption class="chart-caption" id="pnl-caption">Loading Python simulation trace...</figcaption>
+          </figure>
+          <div class="scenario-stats" id="scenario-stats"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h3>Inventory &amp; Markout Attribution</h3>
+            <div class="legend" aria-hidden="true">
+              <span class="legend-item"><span class="swatch swatch-cyan"></span>Inventory (q)</span>
+              <span class="legend-item"><span class="swatch swatch-rose"></span>Kill-Switch Halt</span>
+            </div>
+          </div>
+          <figure class="chart-figure">
+            <canvas id="inv-chart" class="chart-canvas" width="640" height="360" aria-label="Agent inventory over simulation steps"></canvas>
+            <figcaption class="chart-caption" id="inv-caption">Inventory stays bounded within [-20, +20] by the risk manager.</figcaption>
+          </figure>
+          <figure class="chart-figure">
+            <canvas id="markout-chart" class="chart-canvas" width="640" height="280" aria-label="Markout attribution by trader type comparing Naive and Adversarial agents"></canvas>
+            <figcaption class="chart-caption" id="markout-caption">20-step markout PnL by trader type (20-seed mean).</figcaption>
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section id="sandbox" class="section-block" aria-labelledby="sandbox-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="sandbox-heading">Live Market-Maker Simulator</h2>
+          <p class="section-sub">Adjust market toxicity or agent defence parameters and run an instant in-browser simulation matching the Python model.</p>
+        </div>
+      </div>
+
+      <div class="sandbox-grid">
+        <article class="panel">
+          <h3>Simulation Parameters</h3>
+          <form class="control-form" id="sim-form">
+            <div class="control-field">
+              <div class="control-row">
+                <label for="sim-seed">Random Seed</label>
+              </div>
+              <input type="number" id="sim-seed" min="0" max="999999" value="1000">
+            </div>
+
+            <div class="control-field">
+              <div class="control-row">
+                <label for="sim-steps">Steps</label>
+                <span class="control-val" id="val-steps">2000</span>
+              </div>
+              <input type="range" id="sim-steps" min="500" max="5000" step="500" value="2000">
+            </div>
+
+            <div class="control-field">
+              <div class="control-row">
+                <label for="sim-news">News Probability</label>
+                <span class="control-val" id="val-news">0.015</span>
+              </div>
+              <input type="range" id="sim-news" min="0" max="0.05" step="0.005" value="0.015">
+            </div>
+
+            <div class="control-field">
+              <div class="control-row">
+                <label for="sim-bait">Bait Probability</label>
+                <span class="control-val" id="val-bait">0.010</span>
+              </div>
+              <input type="range" id="sim-bait" min="0" max="0.05" step="0.005" value="0.010">
+            </div>
+
+            <div class="control-field">
+              <div class="control-row">
+                <label for="sim-spread">Base Half-Spread (&sigma;)</label>
+                <span class="control-val" id="val-spread">1.50</span>
+              </div>
+              <input type="range" id="sim-spread" min="0.5" max="3.0" step="0.1" value="1.5">
+            </div>
+
+            <div class="control-field">
+              <div class="control-row">
+                <label for="sim-thresh">Toxic Pull Threshold</label>
+                <span class="control-val" id="val-thresh">0.40</span>
+              </div>
+              <input type="range" id="sim-thresh" min="0.1" max="0.9" step="0.05" value="0.4">
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Run Simulation</button>
+              <button type="button" class="btn btn-secondary" id="sim-reset">Reset Defaults</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h3>Live Simulation Output</h3>
+            <div class="legend" aria-hidden="true">
+              <span class="legend-item"><span class="swatch swatch-emerald"></span>Adversarial PnL</span>
+              <span class="legend-item"><span class="swatch swatch-amber"></span>Naive PnL</span>
+            </div>
+          </div>
+          <figure class="chart-figure">
+            <canvas id="sim-chart" class="chart-canvas" width="680" height="360" aria-label="Live simulation cumulative PnL chart"></canvas>
+            <figcaption class="chart-caption" id="sim-caption">Click Run Simulation to simulate a custom market path.</figcaption>
+          </figure>
+          <div class="scenario-stats" id="sim-stats"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="section-block" aria-labelledby="benchmarks-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="benchmarks-heading">Full Benchmark Tables (20 Unseen Seeds: 1000–1019)</h2>
+          <p class="section-sub">Generated directly by the Python benchmark suite. Tuned only on <code>calm</code>, <code>normal</code>, and <code>toxic</code> with seeds 0–19.</p>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="solo-caption" class="table-wrapper">
+        <table class="solo-table">
+          <caption id="solo-caption">1. Solo Evaluation (5,000 steps per run, mean &plusmn; standard error)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Scenario</th>
+              <th scope="col">Naive PnL</th>
+              <th scope="col">Ours PnL</th>
+              <th scope="col">Ours &gt; 0</th>
+              <th scope="col">Run Sharpe</th>
+              <th scope="col">Max DD</th>
+              <th scope="col">Max |q|</th>
+              <th scope="col">Toxic (N &rarr; O)</th>
+              <th scope="col">Kills</th>
+            </tr>
+          </thead>
+          <tbody id="solo-tbody"></tbody>
+        </table>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="tourn-caption" class="table-wrapper">
+        <table class="tourn-table">
+          <caption id="tourn-caption">2. 3-Way Tournament (Naive vs Naive-tight vs Adversarial, mean PnL)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Scenario</th>
+              <th scope="col">Naive PnL</th>
+              <th scope="col">Naive-tight PnL</th>
+              <th scope="col">Adversarial PnL</th>
+              <th scope="col">Ours Fills</th>
+              <th scope="col">Ours Max |q|</th>
+            </tr>
+          </thead>
+          <tbody id="tourn-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="architecture" class="section-block" aria-labelledby="arch-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="arch-heading">Strategy &amp; Risk Architecture</h2>
+          <p class="section-sub">Every calculation is scale-invariant in units of &sigma; and verified by step-level invariants.</p>
+        </div>
+      </div>
+
+      <div class="details-stack">
+        <details open>
+          <summary>Quoting &amp; Toxicity Signal Equations</summary>
+          <ul class="formula-list">
+            <li><strong>Volatility (&sigma;):</strong> Running EWMA of squared price changes (each capped at <code>4&sigma;</code> so single jumps do not blow up spreads), floored at 1 bp.</li>
+            <li><strong>Inventory skew:</strong> <code>centre = p &minus; 0.2 &sigma; q</code>, shifting quotes down when long and up when short.</li>
+            <li><strong>Order-flow signal:</strong> Net direction of the last 10 fills divided by the full window size (<code>10</code>), preventing a single fill from looking like 100% toxic flow.</li>
+            <li><strong>Trend signal:</strong> Max z-score of price moves over windows <code>6</code> and <code>30</code> steps, scaled by <code>4.0</code> and clamped to <code>[-1, +1]</code>.</li>
+            <li><strong>Defence:</strong> Combined pressure widens half-spread via <code>1.5&sigma;(1 + 2|pressure|)</code> and pulls the exposed side completely when <code>|pressure| &gt; 0.4</code>.</li>
+            <li><strong>Competition:</strong> Undercuts tighter rivals by <code>0.1&sigma;</code> only on the safe side and never tighter than <code>0.75&sigma;</code>.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Pre-Trade Risk Manager &amp; Tested Invariants</summary>
+          <ul class="formula-list">
+            <li><strong>Stale data block:</strong> Rejects all quotes if the market timestamp stops advancing (feed outage protection).</li>
+            <li><strong>Position &amp; order caps:</strong> Enforces <code>|inventory| &le; 20</code> and max order size <code>5</code> units per side.</li>
+            <li><strong>Price band:</strong> Never bids above market price or offers below it; quotes beyond <code>10&sigma;</code> or crossed quotes are dropped.</li>
+            <li><strong>Kill switch:</strong> If drawdown exceeds <code>5%</code> of max notional (<code>0.05 &times; 20 &times; price</code>), restricts quoting to inventory-reducing orders only for <code>500</code> steps.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Run Locally with Docker or Python</summary>
+          <pre role="region" aria-label="Local CLI commands" tabindex="0"><code>git clone https://github.com/Ikshitha9/yubi-challenge.git
+cd yubi-challenge
+
+# Build Docker image, run all 68 tests, and run full benchmark
+make run
+
+# Or run directly with Python 3.12+ (zero external dependencies)
+python3 src/main.py
+python3 -m unittest discover -s tests -v</code></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Adversarial Market-Making Agent · Built by Vakkavanthula Ikshitha</span>
+      <a href="https://github.com/Ikshitha9/yubi-challenge" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
